@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    networks:
+      - swarm-net
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_URL=jdbc:postgresql://db:5432/testdb
+      - DB_USERNAME=test
+      - DB_PASSWORD=test1234
+    networks:
+      - swarm-net
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=test
+      - POSTGRES_PASSWORD=test1234
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - swarm-net
+
+  ai-manager:
+    build: ./ai
+    environment:
+      - MODULE_NAME=manager-ai
+    networks:
+      - swarm-net
+
+  ai-worker:
+    build: ./ai
+    environment:
+      - MODULE_NAME=worker-ai
+    networks:
+      - swarm-net
+
+networks:
+  swarm-net:
+    driver: bridge
+
+volumes:
+  db-data:
